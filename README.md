@@ -1,8 +1,9 @@
 # SkillTracker-UI
 
-The Angular frontend of SkillTracker (NeoLevelUP). Signed-out visitors get a Snake game; signing in
-leads into the app: TheSWEguide's Java, DSA, LLD and HLD lessons, practice and interview prep, and a
-Mock Interview tab. The phases of the move are in [docs/plan.md](docs/plan.md).
+The Angular frontend of SkillTracker (NeoLevelUP), live at https://neolevelup.vercel.app.
+Signed-out visitors get a Snake game; signing in leads into the app: TheSWEguide's Java, DSA, LLD and
+HLD lessons, practice and interview prep, and a Mock Interview tab. How it got here is in
+[docs/plan.md](docs/plan.md).
 
 - Angular 21 (standalone components, `@angular/build:application`), Tailwind CSS 4
 - Backend: [SkillTracker-Srcv](../SkillTracker-Srcv) (Spring Boot), on Render, with a Neon PostgreSQL database
@@ -60,13 +61,27 @@ npm run e2e        # end-to-end tests (Playwright, desktop Chrome and a Pixel 7)
 - They use one test account per Playwright project in the local database, `e2e-desktop@example.com`
   and `e2e-mobile@example.com`, created on the first run. Progress is saved to the account, so the
   two projects each need their own.
-- `e2e/global-setup.ts` signs both accounts in once and keeps the tokens in `e2e/.auth/tokens.json`
-  (git-ignored) while they're valid (a day).
+- `e2e/global-setup.ts` signs both accounts in once and keeps the tokens in
+  `e2e/.auth/tokens.local.json` (git-ignored) while they're valid (a day).
 - The backend allows 20 login attempts per 15 minutes from one address. The sign-in tests use 6 per
   run, so after about three runs in 15 minutes they fail with 429. Restarting the local backend
   resets the limit.
 - On Node 25 and later, `src/test-setup.ts` restores the simulated browser's `localStorage`, which
   Node's own `localStorage` global would otherwise hide.
+
+**Against production.** The same tests can run against the live site and backend (`e2e/target.ts`),
+signed in as the same two test accounts there. Their password isn't in the repo: set it yourself, in
+your own terminal, before the run (PowerShell):
+
+```powershell
+$env:E2E_TARGET = 'production'; $env:E2E_PASSWORD = Read-Host 'Test accounts password'; npm run e2e
+```
+
+- The first run creates the two accounts with that password; later runs sign in with it.
+- Each run resets those accounts' notebooks and some of their progress, and books and scores one
+  session on each, so use them only for testing.
+- The backend may take up to two minutes to wake up first (Render's free plan).
+- The tokens are kept in `e2e/.auth/tokens.production.json` (git-ignored).
 
 ## Deploying
 
@@ -74,8 +89,13 @@ Vercel builds and serves the app from this repository ([vercel.json](vercel.json
 
 - **Build:** framework preset Angular, build command `npm run build`, output directory `dist/browser`.
 - **Routing:** every path without a file falls back to `index.html`, so deep links like `/java/generics-basics` work on refresh.
-- **Branches:** production comes from `main`. Every other branch gets a preview URL, and the `dev`
-  branch keeps a stable one: `https://<project>-git-dev-<team>.vercel.app`.
+- **Branches:** production comes from `main` and is served at https://neolevelup.vercel.app. Every
+  other branch gets a preview URL, and the `dev` branch keeps a stable one:
+  `https://<project>-git-dev-<team>.vercel.app`. Preview URLs ask for a Vercel sign-in (deployment
+  protection); the production domain doesn't.
+- **Order:** when a change needs a new backend route, merge the backend's `dev` into `main` first and
+  let Render deploy it. The live backend answers 500 for a path it doesn't have, which the app reads
+  as "Offline".
 
 The backend only accepts calls from origins listed in its `FRONTEND_URL` (Render → the service →
 Environment, comma-separated). Add the production URL and the `dev` preview URL there. The same list
