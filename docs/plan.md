@@ -501,6 +501,10 @@ Split into three:
   - The password never goes into the repo, so you run it yourself; it hasn't been run against production yet.
   - Local runs are unchanged (56 pass).
 - **READMEs:** both describe the live app, the local run and how to deploy: backups before migrations that delete data, the backend before the UI, and the optional keep-awake ping.
+- **Vercel Web Analytics and Speed Insights** (2026-11-30):
+  - Vercel's agent added them on `main` (PRs #20 and #21: `inject()` and `injectSpeedInsights()` in `main.ts`, from the official packages, installed with `--legacy-peer-deps`).
+  - Both are live: production loads both scripts, and they report page views and measurements.
+  - `dev` merged them. Browsers driven by automation now skip both, so e2e runs don't count as visits; an e2e test checks it.
 - **Left, all optional:**
   - check that Render's health check path is `/api/health`;
   - the faster start-up (CDS);

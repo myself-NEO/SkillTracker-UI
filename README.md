@@ -97,6 +97,17 @@ Vercel builds and serves the app from this repository ([vercel.json](vercel.json
   let Render deploy it. The live backend answers 500 for a path it doesn't have, which the app reads
   as "Offline".
 
+**Analytics.** Vercel Web Analytics and Speed Insights come from Vercel's packages
+(`@vercel/analytics`, `@vercel/speed-insights`), started in `src/main.ts`.
+- Production builds report to the deployment's `/_vercel/` endpoints. Dev builds load Vercel's debug
+  scripts, which only log to the console.
+- Browsers driven by automation (the e2e tests, also when they run against production) load neither,
+  so test runs don't count as visits.
+- Both are turned on in the project's dashboard (the **Analytics** and **Speed Insights** tabs).
+- The packages list other frameworks as optional peers, which npm can't fit beside this project's
+  Vite. Adding another Vercel package needs `npm install --legacy-peer-deps`; a plain `npm install`
+  works.
+
 The backend only accepts calls from origins listed in its `FRONTEND_URL` (Render → the service →
 Environment, comma-separated). Add the production URL and the `dev` preview URL there. The same list
 decides where Google sign-in may return.
