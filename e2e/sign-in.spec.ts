@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { accountFor, testAccountToken } from './backend';
 
-// Signing in end to end, through the local backend (http://localhost:8080) and its local database.
+// Signing in end to end, through the backend under test (the local one by default; e2e/target.ts).
 
 /** This project's test account (backend.ts). */
 const account = () => accountFor(test.info().project.name);

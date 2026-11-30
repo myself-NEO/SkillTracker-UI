@@ -456,7 +456,7 @@ Split into three:
 - **Tests:** e2e: the old URLs lead to the topics. 56 e2e tests pass.
 - Both `main` branches were merged and deployed on 2026-11-28, and a signed-in smoke test of production passed.
 
-**Phase 6c (done 2026-11-30, in review): the backend drops the old dashboard and roadmaps.**
+**Phase 6c (done 2026-11-30, deployed the same day): the backend drops the old dashboard and roadmaps.**
 - **Deleted from SkillTracker-Srcv** (43 files):
   - the Dashboard, Roadmap and StaticRoadmap controllers, services, entities, repositories and DTOs;
   - the seeders: `StaticRoadmapSeeder`, and `UserSeedService`, so a new account starts with nothing made up;
@@ -490,6 +490,26 @@ Split into three:
   2. Smoke-test production.
   3. Merge the Phase 6 backend cleanup, which drops the old tables.
 - **Then:** run e2e against production with a test account, and update both READMEs (stack, local run with Docker Postgres or the Neon dev branch, deploy).
+
+**Status 2026-11-30 (in review):**
+- **Done:**
+  - The UI is live at https://neolevelup.vercel.app; the `dev` branch keeps its preview.
+  - The backend accepts calls from the production site (CORS checked for every method the UI uses).
+  - The launch order is complete. The UI went to production on 2026-11-28, and a signed-in smoke test passed. 6c was merged on 2026-11-30, and V3 ran: the backend serves only sign-in, health, `/api/state` and `/api/interviews`, and the made-up sessions are gone.
+- **e2e against production:**
+  - The suite runs there with `E2E_TARGET=production` and the test accounts' password in `E2E_PASSWORD` (`e2e/target.ts`; README → Tests).
+  - The password never goes into the repo, so you run it yourself; it hasn't been run against production yet.
+  - Local runs are unchanged (56 pass).
+- **READMEs:** both describe the live app, the local run and how to deploy: backups before migrations that delete data, the backend before the UI, and the optional keep-awake ping.
+- **Vercel Web Analytics and Speed Insights** (2026-11-30):
+  - Vercel's agent added them on `main` (PRs #20 and #21: `inject()` and `injectSpeedInsights()` in `main.ts`, from the official packages, installed with `--legacy-peer-deps`).
+  - Both are live: production loads both scripts, and they report page views and measurements.
+  - `dev` merged them. Browsers driven by automation now skip both, so e2e runs don't count as visits; an e2e test checks it.
+- **Left, all optional:**
+  - check that Render's health check path is `/api/health`;
+  - the faster start-up (CDS);
+  - the keep-awake ping.
+- Then the backend hardening (Phase 0d).
 
 ## Reuse map (TheSWEguide → SkillTracker-UI)
 - **Verbatim:**

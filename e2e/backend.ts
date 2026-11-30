@@ -1,23 +1,24 @@
 import { type Page, request } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { TARGET } from './target';
 
-// The local backend (http://localhost:8080, its local database) and the test accounts the
+// The backend under test (the local one, or production: ./target.ts) and the test accounts the
 // signed-in tests use: one per Playwright project (desktop, mobile), since progress is saved to the
 // account and the two projects run at the same time.
 //
 // The backend allows only 5 sign-ups per hour and 20 login attempts per 15 minutes from one
 // address, so the accounts are signed in once, by the global setup, and their tokens are kept in
-// e2e/.auth/tokens.json (git-ignored) and reused while they are valid.
+// e2e/.auth/tokens.<target>.json (git-ignored) and reused while they are valid.
 
-export const API = 'http://localhost:8080';
+export const API = TARGET.api;
 
-const TOKENS_FILE = path.join(import.meta.dirname, '.auth', 'tokens.json');
+const TOKENS_FILE = path.join(import.meta.dirname, '.auth', `tokens.${TARGET.name}.json`);
 
 /** The test account of a Playwright project (e.g. "e2e-desktop@example.com"). */
 export const accountFor = (project: string) => ({
   email: `e2e-${project}@example.com`,
-  password: 'correct-horse-42',
+  password: TARGET.password ?? '',
   fullName: `E2E ${project}`,
 });
 
@@ -43,10 +44,14 @@ const fresh = (token: string | null | undefined): token is string => {
 
 /** Global setup: a token for each project's account (signing it up the first time); null without a backend. */
 export async function signInTestAccounts(projects: string[]) {
+  if (!TARGET.password) {
+    throw new Error(`Set E2E_PASSWORD to the password of the ${TARGET.name} test accounts (e2e-<project>@example.com).`);
+  }
   const tokens = readTokens();
   const api = await request.newContext();
   try {
-    const up = (await api.get(`${API}/api/health`, { timeout: 5_000 }).catch(() => null))?.ok() ?? false;
+    // Long enough for a sleeping backend to wake (Render's free plan).
+    const up = (await api.get(`${API}/api/health`, { timeout: TARGET.wakeMs }).catch(() => null))?.ok() ?? false;
     for (const project of projects) {
       if (!up) tokens[project] = null;
       else if (!fresh(tokens[project])) tokens[project] = await signIn(api, project);

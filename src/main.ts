@@ -4,8 +4,14 @@ import { injectSpeedInsights } from '@vercel/speed-insights';
 import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
 
-inject();
-injectSpeedInsights();
+// Vercel Web Analytics and Speed Insights. Production builds report to the deployment's /_vercel/
+// endpoints; dev builds load Vercel's debug scripts, which only log to the console. Browsers driven
+// by automation, like the e2e tests (also when they run against production), aren't visitors, so
+// they load neither.
+if (!navigator.webdriver) {
+  inject();
+  injectSpeedInsights();
+}
 
 bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));

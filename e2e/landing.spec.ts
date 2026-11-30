@@ -10,6 +10,20 @@ test('the landing page is the Snake game', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
 });
 
+test("a browser driven by automation loads neither of Vercel's scripts", async ({ page }) => {
+  // Otherwise e2e runs would count as visits (main.ts). On the dev server they'd be Vercel's debug scripts.
+  const requested: string[] = [];
+  page.on('request', (request) => {
+    if (/\/_vercel\/|vercel-scripts\.com/.test(request.url())) requested.push(request.url());
+  });
+  await page.goto('/home');
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
+
+  expect(await page.evaluate(() => navigator.webdriver)).toBe(true);
+  await expect(page.locator('script[src*="/_vercel/"], script[src*="vercel-scripts.com"]')).toHaveCount(0);
+  expect(requested).toEqual([]);
+});
+
 test('"Log in to hone your skills" opens the login page', async ({ page }) => {
   await page.goto('/home');
 
