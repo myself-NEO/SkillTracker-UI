@@ -443,7 +443,7 @@ Split into three:
   - the scheduler's calls;
   - e2e: the tab's links, and booking and scoring a session against the local backend.
 
-**Phase 6b (done 2026-11-28, in review): the UI stops calling the old APIs.**
+**Phase 6b (done 2026-11-28, deployed the same day): the UI stops calling the old APIs.**
 - **Removed:**
   - the old app's Dashboard and Roadmaps pages (`/dashboard`, `/roadmaps`);
   - their services (`dashboard.service.ts`, `roadmap.service.ts`), the old navbar and the legacy layout;
@@ -454,6 +454,28 @@ Split into three:
 - The first download went from 135.75 to 129.97 kB gzipped.
 - **Deploy:** merge the backend's `dev` into `main` first (Render), then the UI's. Once that UI is in production, nothing calls `/api/dashboard*`, `/api/roadmap*` or `/api/static-roadmap*`, and 6c can delete them after launch.
 - **Tests:** e2e: the old URLs lead to the topics. 56 e2e tests pass.
+- Both `main` branches were merged and deployed on 2026-11-28, and a signed-in smoke test of production passed.
+
+**Phase 6c (done 2026-11-30, in review): the backend drops the old dashboard and roadmaps.**
+- **Deleted from SkillTracker-Srcv** (43 files):
+  - the Dashboard, Roadmap and StaticRoadmap controllers, services, entities, repositories and DTOs;
+  - the seeders: `StaticRoadmapSeeder`, and `UserSeedService`, so a new account starts with nothing made up;
+  - the `ADMIN_EMAILS` setting.
+- **`V3__drop_dashboard_roadmaps.sql`:**
+  - drops the seven tables: `questions`, `topics`, `technical_modules`, `milestones`, `static_roadmap_items` and its two lists;
+  - deletes the sample session every account was given at sign-up ("Senior Staff Engineer (Amazon)", system design), unless its learner scored it;
+  - `users`, `mock_interviews` and `user_state` stay.
+- **Tests:**
+  - V3 on a PostgreSQL 18 database holding the old app's rows (`DropLegacyTablesMigrationTest`);
+  - the schema test now expects three migrations and the four remaining tables;
+  - 65 backend tests pass.
+  - Locally, V3 applied to the dev database, sign-up and sign-in work with nothing seeded, and the UI's 56 e2e tests pass against it.
+- **Deploy, in this order:**
+  1. Back up the database first: V3 deletes data for good. In the Neon console, take a snapshot of the `production` branch, or create a branch from it (e.g. `before-v3`).
+  2. Merge the backend's `dev` into `main`. Render deploys it, and Flyway applies V3 as it starts.
+  3. Optionally, remove `ADMIN_EMAILS` from the Render service's environment; nothing reads it now.
+  - The UI needs nothing: it stopped calling these routes in 6b.
+- The removed routes answer 500, like any path the backend doesn't have (its catch-all error handler, Phase 0d).
 
 ## Phase 7: hosting and launch
 - **Vercel:** use the UI's Vercel project, or create one if it isn't on Vercel yet. Framework preset Angular, build `npm run build`, output `dist/browser`, production branch `main`.
