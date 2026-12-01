@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { flattenLessons } from '@content/shared/curriculum';
-import type { Stage, Track } from '@content/shared/types';
+import type { CurriculumModule, Stage, Track } from '@content/shared/types';
 import { LEVELS, practiceCopy } from '@lib/content/practice';
 import { LEVEL_NAME, pad2 } from '@lib/format';
 import { lessonPath, problemPath } from '@lib/markdown/links';
@@ -51,7 +51,10 @@ export class SidebarTopicLinkComponent {
 const CHEVRON_PATH =
   'M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z';
 
-/** A topic's curriculum: one collapsible group per stage, the stage holding the current lesson open. */
+/**
+ * A topic's curriculum: one collapsible group per stage and, inside it, per module. Only the stage
+ * and the module holding the current lesson start open; the rest stay collapsed until opened.
+ */
 @Component({
   selector: 'app-curriculum-sidebar',
   imports: [RouterLink, SidebarTopicLinkComponent, LessonsProgressComponent, StatusIconComponent],
@@ -78,8 +81,23 @@ const CHEVRON_PATH =
           </summary>
           <div class="pb-3">
             @for (module of stage.modules; track module.id) {
-              <div class="mt-1.5">
-                <p class="px-2 py-1 text-[11px] font-semibold tracking-[0.1em] text-muted uppercase">{{ module.title }}</p>
+              <details class="group/module mt-1.5" [open]="moduleHoldsCurrent(module)">
+                <summary
+                  class="flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1 hover:bg-surface-2 [&::-webkit-details-marker]:hidden"
+                >
+                  <span class="min-w-0 flex-1 text-[11px] font-semibold tracking-[0.1em] text-muted uppercase">{{
+                    module.title
+                  }}</span>
+                  <app-lessons-progress [track]="track().id" [slugs]="moduleSlugs(module)" [compact]="true" />
+                  <svg
+                    class="size-3.5 shrink-0 text-faint transition-transform group-open/module:rotate-180"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path [attr.d]="chevron" />
+                  </svg>
+                </summary>
                 <ul>
                   @for (lesson of module.lessons; track lesson.slug) {
                     <li>
@@ -102,7 +120,7 @@ const CHEVRON_PATH =
                     </li>
                   }
                 </ul>
-              </div>
+              </details>
             }
           </div>
         </details>
@@ -120,11 +138,19 @@ export class CurriculumSidebarComponent {
   protected readonly chevron = CHEVRON_PATH;
 
   protected holdsCurrent(stage: Stage) {
-    return stage.modules.some((module) => module.lessons.some((lesson) => lesson.slug === this.currentSlug()));
+    return stage.modules.some((module) => this.moduleHoldsCurrent(module));
+  }
+
+  protected moduleHoldsCurrent(module: CurriculumModule) {
+    return module.lessons.some((lesson) => lesson.slug === this.currentSlug());
   }
 
   protected stageSlugs(stage: Stage) {
-    return stage.modules.flatMap((module) => module.lessons.map((lesson) => lesson.slug));
+    return stage.modules.flatMap((module) => this.moduleSlugs(module));
+  }
+
+  protected moduleSlugs(module: CurriculumModule) {
+    return module.lessons.map((lesson) => lesson.slug);
   }
 
   protected lessonLink(slug: string) {
