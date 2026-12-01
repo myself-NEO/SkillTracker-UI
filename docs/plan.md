@@ -100,6 +100,20 @@ How the design hides Render's cold start:
 - `open-in-view: false`, graceful shutdown.
 - State documents come back without their null members (`spring.jackson.default-property-inclusion: non_null`). Return them as JSON trees, so they come back exactly as saved. The UI copes meanwhile (Phase 6a.2).
 
+**Phase 0d status (done 2026-12-01, in review):**
+- **Errors:**
+  - `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler`. Spring's errors keep their status codes: a path the API doesn't have is now 404, not 500, and a wrong method is 405.
+  - Every error answers `{ message }`.
+  - Unexpected failures answer a generic 500 and log the details, instead of returning the exception's message.
+- **Rate limits** match the decoded servlet path. Before, `/api/auth/%6Cogin` reached the login endpoint without counting against its limit.
+- **State documents** go out as JSON trees, so null members come back as saved.
+- **Running:**
+  - `spring.jpa.open-in-view: false`;
+  - graceful shutdown with 20 s for requests in flight;
+  - the Dockerfile adds `-XX:+ExitOnOutOfMemoryError` and `exec`s Java explicitly. Alpine's sh already ran Java in its place, so SIGTERM reached it before too; what's new is that requests in flight now get to finish.
+- **Tests:** unknown path, wrong method and wrong content type; an unexpected failure without its details; the encoded login path; a null inside a document. 71 backend tests pass.
+- **Checked in the built image** (dev profile): Java runs as PID 1 with the new flags; an unknown path answers 404 and a wrong method 405 with `Allow`; a saved null comes back; `docker stop` takes about 1 s and logs "Graceful shutdown complete".
+
 ## Phase 1: UI groundwork (SkillTracker-UI)
 - **Backend URL:** point `src/environments/environment.ts` at the new Singapore Render service. Deploying this UI to Vercel takes the live app off the old US backend.
 - **Builder:** switch to `@angular/build:application` (`ng update @angular/cli --name use-application-builder`). Static files go in `public/` and the output in `dist/browser`. Add `vercel.json` with an SPA rewrite: paths without a dot go to `/index.html`.

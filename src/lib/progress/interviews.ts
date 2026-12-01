@@ -138,8 +138,8 @@ const ratings = (field: unknown) =>
 /** A stored session, or undefined when it can't be resumed. */
 const sessionOf = (value: unknown): InterviewSession | undefined => {
   if (!isRecord(value) || !isNumber(value['startedAt'])) return undefined;
-  // A question that matched nothing has `matched: null`, which the account's copy leaves out (the
-  // server doesn't write null members), so a missing one means no match too.
+  // A question that matched nothing has `matched: null`. Before Phase 0d the server left null
+  // members out of the account's copy, so a missing one means no match too.
   const asked = Array.isArray(value['asked'])
     ? value['asked'].flatMap((entry): AskedQuestion[] =>
         isRecord(entry) && typeof entry['text'] === 'string' && isNumber(entry['at'])
