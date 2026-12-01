@@ -133,7 +133,7 @@ describe('mock interview sessions', () => {
           timeInPhase: { clarify: 5, api: 'x' },
           asked: [
             { text: 'Matched', matched: 2, at: 3 },
-            // The account's copy leaves out null members: no `matched` means no match.
+            // The server used to leave out null members: no `matched` means no match.
             { text: 'Unmatched', at: 4 },
             { text: 7, at: 5 },
           ],

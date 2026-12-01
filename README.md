@@ -94,8 +94,8 @@ Vercel builds and serves the app from this repository ([vercel.json](vercel.json
   `https://<project>-git-dev-<team>.vercel.app`. Preview URLs ask for a Vercel sign-in (deployment
   protection); the production domain doesn't.
 - **Order:** when a change needs a new backend route, merge the backend's `dev` into `main` first and
-  let Render deploy it. The live backend answers 500 for a path it doesn't have, which the app reads
-  as "Offline".
+  let Render deploy it. The live backend answers 404 for a path it doesn't have, and the app shows
+  "Not saved".
 
 **Analytics.** Vercel Web Analytics and Speed Insights come from Vercel's packages
 (`@vercel/analytics`, `@vercel/speed-insights`), started in `src/main.ts`.
