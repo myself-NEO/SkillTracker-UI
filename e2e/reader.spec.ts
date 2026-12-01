@@ -32,6 +32,22 @@ test.describe('reading (needs the local backend)', () => {
     await expect(page).toHaveURL(/\/java\/jdk-jre-jvm$/);
   });
 
+  test('the site header stays at the top while a lesson scrolls, with the lesson bar under it on phones', async ({ page, isMobile }) => {
+    await page.goto('/dsa/topological-sort');
+    await expect(page.getByRole('heading', { level: 1, name: 'Topological Sort' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 2000, behavior: 'instant' }));
+
+    const header = page.getByRole('banner');
+    await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+    if (isMobile) {
+      // The bar with the lessons drawer and "On this page" sits just below the header, not under it.
+      const lessons = page.getByRole('button', { name: 'Lessons' });
+      const headerBox = (await header.boundingBox())!;
+      expect((await lessons.boundingBox())!.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+      await lessons.click({ trial: true });
+    }
+  });
+
   test('progress is saved to the account and shows in another browser', async ({ page, browser }) => {
     await clearProgress(token, { lessons: { 'java:jdk-jre-jvm': null } });
     await page.goto('/java/jdk-jre-jvm');
