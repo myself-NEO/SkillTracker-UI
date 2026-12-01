@@ -58,7 +58,8 @@
         [attr.aria-label]="viz().title"
         data-viz="scrolly"
       >
-        <div #scrollyScene class="sticky top-[6.5rem] z-10 self-start lg:top-24 lg:order-last">
+        <!-- Just below the site header and the lesson bar (3.5rem + 3rem); from xl there is no lesson bar. -->
+        <div #scrollyScene class="sticky top-[6.5rem] z-10 self-start lg:order-last xl:top-24">
           <figure class="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
             <figcaption class="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
               <span class="text-xs font-semibold tracking-wider text-muted uppercase">{{ viz().title }}</span>

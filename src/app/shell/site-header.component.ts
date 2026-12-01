@@ -11,6 +11,9 @@ import { ThemeToggleComponent } from './theme-toggle.component';
   selector: 'app-site-header',
   imports: [RouterLink, RouterLinkActive, SyncStatusComponent, SearchComponent, ThemeToggleComponent, AccountMenuComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // No box of its own. A sticky element sticks only inside its parent, and this element is exactly as
+  // tall as the header, so the header would scroll away with it; this way its parent is the whole page.
+  host: { class: 'contents' },
   template: `
     <header class="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md">
       <div class="mx-auto flex h-14 w-full max-w-[90rem] items-center gap-2 px-4 sm:gap-8 sm:px-6">
