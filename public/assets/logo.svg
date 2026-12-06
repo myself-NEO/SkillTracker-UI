@@ -1,26 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- NeoLevelUp mark: an "N" whose last stroke rises into an up-arrow. Colours are the app's design tokens
+       in src/styles.css: the badge goes from brand to lld, the arrow from hld to dsa. -->
   <defs>
-    <linearGradient id="bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#141a2e"/>
-      <stop offset="1" stop-color="#090a12"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3446a8"/>
+      <stop offset="1" stop-color="#6d28d9"/>
     </linearGradient>
-    <linearGradient id="border" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#818cf8"/>
-      <stop offset="1" stop-color="#4338ca"/>
-    </linearGradient>
-    <linearGradient id="stroke" x1="18" y1="48" x2="46" y2="14" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4f46e5"/>
-      <stop offset="1" stop-color="#c7d2fe"/>
+    <linearGradient id="up" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#34d399"/>
     </linearGradient>
   </defs>
-
-  <!-- Badge -->
-  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#bg)"/>
-  <rect x="3" y="3" width="58" height="58" rx="16" stroke="url(#border)" stroke-width="1.5" opacity="0.6"/>
-
-  <!-- "N" monogram, its rising diagonal doubling as a level-up stroke -->
-  <path d="M18 16L18 46M18 46L46 16M46 16L46 46" stroke="url(#stroke)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Level-up chevron -->
-  <path d="M27 10L32 5L37 10" stroke="#c7d2fe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <g fill="none" stroke-width="96" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-13)">
+    <path d="M310 750 V300 L714 724" stroke="#ffffff"/>
+    <path d="M714 724 V300 M634 390 L714 300 L794 390" stroke="url(#up)"/>
+  </g>
 </svg>
