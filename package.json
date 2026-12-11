@@ -13,6 +13,7 @@
     "predev:live": "npm run content",
     "build": "ng build --configuration production",
     "prebuild": "npm run validate && npm run content",
+    "postbuild": "tsx tools/csp/check-build.ts",
     "content": "tsx tools/content/write-manifest.ts && tsx tools/content/build.ts",
     "validate": "tsx tools/content/write-manifest.ts && tsx tools/content/validate.ts",
     "test": "ng test --watch=false && vitest run --config tools/vitest.config.mts",
