@@ -103,14 +103,31 @@ Vercel builds and serves the app from this repository ([vercel.json](vercel.json
   scripts, which only log to the console.
 - Browsers driven by automation (the e2e tests, also when they run against production) load neither,
   so test runs don't count as visits.
+- Neither records a URL's `#…` part: right after Google sign-in it holds a one-time code
+  (`src/lib/analytics.ts`).
 - Both are turned on in the project's dashboard (the **Analytics** and **Speed Insights** tabs).
 - The packages list other frameworks as optional peers, which npm can't fit beside this project's
   Vite. Adding another Vercel package needs `npm install --legacy-peer-deps`; a plain `npm install`
   works.
 
+**Security headers.** `vercel.json` sends these with every response:
+- a Content-Security-Policy;
+- `X-Frame-Options: DENY`;
+- `X-Content-Type-Options: nosniff`;
+- a referrer policy, a permissions policy and `Cross-Origin-Opener-Policy`.
+
+How the policy works:
+- **Scripts** come only from the site itself. Two pieces of inline code are allowed by their SHA-256 hash:
+  - the theme script in `src/index.html`;
+  - the `onload` handler that Angular's critical-CSS inlining adds to the stylesheet link. This one needs `'unsafe-hashes'`, which allows hashed handlers only.
+- **If either changes without its hash, the browser blocks it:** the wrong theme flashes, or pages lose their styles. Two checks catch this:
+  - `npm run build` checks the built `index.html` afterwards (`tools/csp/check-build.ts`, run as `postbuild`, so also on Vercel). It fails and prints the hash to add.
+  - `npm test` checks the theme script, and that `connect-src` includes the API host from `src/environments/environment.ts`.
+- **New hosts:** a new backend host, or any outside script, image or font host, needs adding to the policy as well.
+
 The backend only accepts calls from origins listed in its `FRONTEND_URL` (Render → the service →
-Environment, comma-separated). Add the production URL and the `dev` preview URL there. The same list
-decides where Google sign-in may return.
+Environment, comma-separated). Add the production URL and the `dev` preview URL there, and leave
+`localhost` out. The same list decides where Google sign-in may return.
 
 ## Layout
 

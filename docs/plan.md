@@ -525,6 +525,41 @@ Split into three:
   - the keep-awake ping.
 - Then the backend hardening (Phase 0d).
 
+## Security review (2026-12-06; changes 2026-12-08)
+A read-only review covered:
+- both repos;
+- the live site and API (headers, exposed endpoints, CORS);
+- the dependencies (`npm audit`, and OSV for the backend's Java libraries).
+
+**Done on both `dev` branches (2026-12-08):**
+- **Website:**
+  - `vercel.json` sends a Content-Security-Policy that allows inline code only by hash, plus `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
+  - `npm run build` fails when the built page's inline code isn't covered (`tools/csp/check-build.ts`). Tests guard the theme script's hash and the API host in `connect-src`.
+  - Analytics drop the URL's fragment, which holds the one-time Google sign-in code.
+- **Backend:**
+  - multipart parsing off;
+  - Swagger UI and `/v3/api-docs` off in `prod`;
+  - CORS without credentials;
+  - the H2 console and its security exceptions removed, so responses are now `X-Frame-Options: DENY`.
+- **Checked:**
+  - The production build under the real headers, in Chromium: 10 page visits with no CSP violations. A negative control missing one hash was caught.
+  - 300 content tests, the Angular tests, and 78 backend tests (the Docker-only ones skipped).
+  - The 60 e2e tests against the changed backend.
+
+**Left:**
+- **Dashboards (the user):**
+  - Render `FRONTEND_URL` without `localhost`;
+  - check that the rate-limit log shows real client IPs (Cloudflare sits in front of Render);
+  - remove the old service's Google redirect URI before deleting it;
+  - change `DB_URL` from Neon's snippet (`sslmode=require&channelBinding=require`, found 2026-12-08) to `sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`. `require` doesn't check the server, and driver 42.7.4 lets a man in the middle get around `channelBinding=require` (CVE-2025-49146, CVE-2026-54291).
+- **Package updates, deferred by the user:**
+  - Angular 21.2.24 or later;
+  - until the Spring Boot 4 upgrade: Tomcat 10.1.62 (fixes a request-smuggling bug), the newest Spring Framework and Spring Security patches, the PostgreSQL driver and Logback.
+- **Accepted for now:**
+  - sign-up reveals registered emails, and emails aren't verified;
+  - tokens last 24 h, with no server-side logout;
+  - lesson JSON downloads without signing in.
+
 ## Reuse map (TheSWEguide → SkillTracker-UI)
 - **Verbatim:**
   - `content/**`;
